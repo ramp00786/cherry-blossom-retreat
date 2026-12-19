@@ -1,0 +1,77 @@
+# Cherry Blossom Retreat – hardened Apache rules (see docs/SECURITY.md)
+
+Options -Indexes -MultiViews
+ServerSignature Off
+FileETag None
+DirectoryIndex index.php
+
+# Custom pages for errors Apache answers itself (Laravel renders the rest).
+ErrorDocument 400 /errors/generic.html
+ErrorDocument 401 /errors/generic.html
+ErrorDocument 403 /errors/generic.html
+ErrorDocument 404 /errors/generic.html
+ErrorDocument 405 /errors/generic.html
+ErrorDocument 500 /errors/generic.html
+ErrorDocument 503 /errors/generic.html
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Block hidden files, backups, config, logs and source files.
+<FilesMatch "(?i)(^\.|\.(bak|old|orig|save|swp|tmp|sql|log|ini|env|sh|md|lock|json|xml|yml|yaml|dist|git|zip|tar|gz|rar|7z)$|~$)">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(robots\.txt|favicon\.svg)$">
+    Require all granted
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Only GET, HEAD (Laravel answers HEAD with 405 itself) and POST.
+    RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|POST)$
+    RewriteRule .* - [R=405,L]
+
+    # Never serve PHP files other than the front controller.
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteRule (?i)\.(php\d?|phtml|phar)$ - [R=404,L]
+
+    # No ".php" in addresses: /index.php/... -> /...
+    RewriteCond %{THE_REQUEST} \s/index\.php[/?\s] [NC]
+    RewriteRule ^index\.php/?(.*)$ /$1 [R=301,L]
+
+    # Admin pages must not be compressed (BREACH, checklist A6).
+    RewriteRule ^dx4ze9(/|$) - [E=no-gzip:1,E=dont-vary:1]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Long cache for fonts and images; CSS/JS use ?v= so they can be cached too.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType text/css "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType text/javascript "access plus 30 days"
+</IfModule>

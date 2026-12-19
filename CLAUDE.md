@@ -7,10 +7,12 @@ changing content.
 ## Project
 
 Single-page marketing website for **Cherry Blossom Retreat**, a homestay in
-Kollam, Kerala. Plain static site, no build step.
+Kollam, Kerala, with an admin panel (since Dec 2026). Laravel 12 + MySQL,
+rendered by PHP on cPanel; no Node build step.
 
-- Live: https://ramp00786.github.io/cherry-blossom-retreat/
+- Live: https://cherryblossomretreat.com (admin: `/dx4ze9`)
 - Repo: https://github.com/ramp00786/cherry-blossom-retreat
+- The old static copy on GitHub Pages is no longer updated.
 - The user talks in Hinglish (Hindi in Latin script). Reply in Hinglish; keep
   code, comments and commit messages in English.
 
@@ -18,33 +20,36 @@ Kollam, Kerala. Plain static site, no build step.
 
 | Path | What it is |
 |---|---|
-| `index.html` | All page markup and sections |
-| `css/style.css` | All styles. Mobile fixes live in `@media (max-width: 768px)` blocks near the end |
-| `js/config.js` | Address, phone numbers, WhatsApp, email, check-in/out. Filled into the page by `main.js` |
-| `js/hero.js` | three.js hero scene (sunset backwater, palms, fishing net, petals) |
-| `js/main.js` | GSAP + ScrollTrigger animations, Lenis smooth scroll, gallery, reviews, cursor, WhatsApp form |
-| `js/reviews.js` | 50 real guest reviews (Google / MakeMyTrip / Agoda) for the auto-scrolling review wall |
-| `vendor/` | three.js r160 (`three.min.js`, global `THREE`), GSAP 3.12.5 + ScrollTrigger + ScrollToPlugin, Lenis 1.1.13. Vendored on purpose: no CDN dependency |
-| `images/` | Site photos. `images/README.md` lists every file, where it appears and its source/licence |
+| `config/cms.php` | **Content schema**: every section, its fields, limits and groups. The admin forms and server validation are generated from it |
+| `database/content/defaults.php` | Original site content (seeded into `section_contents`) |
+| `app/Cms/` | `Schema` (whitelist validation), `Content` (cached content, revisions), `Inline` (`*italic*`/`**bold**`) |
+| `app/Security/` | RSA login encryption, CAPTCHA, password policy, recovery codes, audit log |
+| `app/Http/Middleware/` | Security headers/CSP, Host guard, GET/POST only, no-cache, admin auth (single session) |
+| `resources/views/site/index.blade.php` | Public page markup (all values from the database) |
+| `resources/views/admin/` | Admin panel views; JS/CSS in `public/admin/` (ES modules, no inline scripts: CSP) |
+| `public/css/style.css` | Site styles. Mobile fixes live in `@media (max-width: 768px)` blocks near the end |
+| `public/js/hero.js`, `main.js`, `reviews.js` | three.js hero, GSAP/Lenis animations, review wall (reads `#reviews-data` JSON) |
+| `public/vendor/` | three.js r160, GSAP 3.12.5 + ScrollTrigger + ScrollToPlugin, Lenis 1.1.13. Vendored on purpose: no CDN dependency |
+| `public/images/` | Built-in site photos (`images/README.md` lists sources/licences). Admin uploads go to `public/uploads/` |
+| `docs/USER-GUIDE.md` | Owner's guide, also shown in the admin. Update it when admin features change |
+| `docs/DEPLOY.md` | cPanel deployment (no SSH), password reset, local setup |
 
 ## Run and check
 
 ```bash
-python3 -m http.server 8765   # then open http://localhost:8765
+php artisan serve --host=127.0.0.1 --port=8765   # open http://127.0.0.1:8765 (not localhost)
 ```
 
-Before pushing, load the page in Playwright (Chromium is preinstalled at
-`/opt/pw-browsers`; launch with `--use-gl=angle --use-angle=swiftshader
---enable-unsafe-swiftshader` so WebGL works headless) at **1440×900** and
-**iPhone 13** emulation, and confirm:
+Before shipping, check the public page at **1440×900** and **iPhone 13**:
 
-- no `pageerror` and no 4xx for local files
+- no console errors and no 4xx for local files
 - `document.querySelectorAll('.img-missing').length === 0` (an image failed to load)
 - `document.documentElement.scrollWidth - innerWidth === 0` (no horizontal overflow)
 - screenshots of the sections you touched look right
 
-When stopping the test server, use `pkill -f "http.server 876[5]"`; a plain
-pattern matches the pkill command itself and kills the shell.
+For the admin, also try saving a section with bad input (`<`, too long,
+`javascript:` links): the server must answer 422. CSP forbids inline
+`<script>` and `style=""` attributes in markup on both site and admin.
 
 ## Rules from the client (do not break)
 
@@ -53,7 +58,7 @@ pattern matches the pkill command itself and kills the shell.
    differs by screen uses `gsap.matchMedia()` with `(min-width: 769px)` /
    `(max-width: 768px)`.
 2. **Phone numbers:** show both `+91 90373 73688` (primary/business, also
-   WhatsApp) and `+91 96000 19704`. Edit them only in `js/config.js` (`phones`).
+   WhatsApp) and `+91 96000 19704`. They are edited in Admin → Contact (defaults in `database/content/defaults.php`).
 3. **Address:** `Souparnika, Kairali Nagar-135 A, Elavanthi, Killikollur PO,
    Apsara Junction, Kollam-691004`.
 4. **Distances the client gave:** Kollam Railway Station 3.2 km; Ashtamudi Lake
@@ -70,17 +75,12 @@ pattern matches the pkill command itself and kills the shell.
 
 ## Deploying
 
-GitHub Pages serves the **`gh-pages`** branch (`.nojekyll` is present). Keep
-`main`, `gh-pages` and the working branch on the same commit:
+See `docs/DEPLOY.md`: `php scripts/build-deploy.php` builds the cPanel ZIP and
+a fresh SQL dump in `../_deploy/`. Never re-import the SQL on a live site (it
+would wipe the owner's edits).
 
-```bash
-git fetch origin && git merge origin/main      # others push to main too
-for b in main gh-pages; do git push origin HEAD:refs/heads/$b; done
-```
-
-After changing a CSS or JS file, bump its `?v=N` query in `index.html` so
-returning visitors get the new file. Pages redeploys in about a minute; check
-with `curl -s "https://ramp00786.github.io/cherry-blossom-retreat/?nc=$RANDOM"`.
+After changing a CSS or JS file in `public/`, bump its `?v=N` query in the
+Blade view that loads it (admin assets use the file's modification time).
 
 ## Conventions
 

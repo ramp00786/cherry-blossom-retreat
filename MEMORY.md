@@ -85,6 +85,16 @@ property's Google, Booking.com, Agoda and MakeMyTrip pages.
     The user also uploads files to their own server: both changes only
     touched `index.html`.
 
+12. **19 Dec 2026. Admin panel (branch `feature/admin-panel`).** The client
+    asked for an admin panel where every section and every part of it is
+    editable (add / edit / delete), built to the security checklist in
+    `ramp00786/security-points-for-website`, with a modern UI and a user guide.
+    Decisions from the client: Laravel 12 + MySQL; the public site is rendered
+    by PHP on cPanel only (GitHub Pages copy goes stale); one admin, no email
+    (recovery codes instead of a reset e-mail); all images manageable; admin
+    path `/dx4ze9`. Content schema: `config/cms.php`; user guide:
+    `docs/USER-GUIDE.md`; deploy: `docs/DEPLOY.md`.
+
 ## Decisions and gotchas
 
 - Fabricated reviews, ratings or prices are never added; everything shown is
@@ -104,7 +114,7 @@ property's Google, Booking.com, Agoda and MakeMyTrip pages.
 
 ## Open items
 
-- No email address yet: the Email row in Contact is hidden until
-  `email` is set in `js/config.js`.
+- No email address yet: the E-mail field in Admin → Contact is empty, so the
+  row stays hidden until the owner adds one.
 - Optional: switch GitHub Pages source to `main` in repo Settings → Pages,
   then the `gh-pages` branch can be retired.
