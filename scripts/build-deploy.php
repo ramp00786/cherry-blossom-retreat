@@ -158,7 +158,9 @@ $db = 'cbr_build_' . bin2hex(random_bytes(3));
 $pdo = new PDO("mysql:host={$env['DB_HOST']};port={$env['DB_PORT']};charset=utf8mb4", $env['DB_USERNAME'], $env['DB_PASSWORD'] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $pdo->exec("CREATE DATABASE `$db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 try {
-    $seedOut = run('php artisan migrate:fresh --seed --force --no-interaction', $root, ['DB_DATABASE' => $db, 'APP_ENV' => 'production', 'CACHE_STORE' => 'array']);
+    $seedOut = run('php artisan migrate:fresh --seed --force --no-interaction --no-ansi', $root, ['DB_DATABASE' => $db, 'APP_ENV' => 'production', 'CACHE_STORE' => 'array']);
+    // Colour codes would otherwise stick to the end of the password.
+    $seedOut = preg_replace('/\x1b\[[0-9;]*m/', '', $seedOut);
     preg_match('/Temporary password: (\S+)/', $seedOut, $m) || fail("Seeder did not print the password:\n$seedOut");
     $temp = $m[1];
 
