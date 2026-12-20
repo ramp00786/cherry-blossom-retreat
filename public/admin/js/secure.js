@@ -16,6 +16,9 @@ export function initSecureForms(root = document) {
     const secrets = [...form.querySelectorAll("[data-secret]")];
     let busy = false;
 
+    // Back button: never bring back a filled or already submitted form.
+    window.addEventListener("pageshow", e => { if (e.persisted && secrets.length) location.reload(); });
+
     form.addEventListener("submit", async e => {
       if (!secrets.length) return;          // nothing to encrypt (e.g. recovery form)
       if (form.dataset.ready === "1") return; // second pass: values already encrypted
@@ -40,7 +43,6 @@ export function initSecureForms(root = document) {
           const hidden = wrap.querySelector("input[type=hidden]");
           const data = new TextEncoder().encode(plain.value + "|" + wrap.dataset.nonce);
           hidden.value = bufToB64(await crypto.subtle.encrypt({ name: "RSA-OAEP" }, key, data));
-          plain.value = "";                   // clear the visible box before the page leaves
         }
         form.dataset.ready = "1";
         form.submit();

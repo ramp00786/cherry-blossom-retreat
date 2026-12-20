@@ -1,4 +1,4 @@
-import { initSecureForms, initCaptcha } from "./secure.js";
+import { initSecureForms, initCaptcha } from "./secure.js?v=2";
 
 initSecureForms();
 initCaptcha();

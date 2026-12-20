@@ -1,5 +1,5 @@
 import { boot, toast } from "./core.js";
-import { initSecureForms } from "./secure.js";
+import { initSecureForms } from "./secure.js?v=2";
 
 /* ---------- shell: menu, theme, user menu ---------- */
 const burger = document.getElementById("burger");
