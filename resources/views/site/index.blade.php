@@ -374,7 +374,7 @@
   @endif
 
   <script type="application/json" id="site-config">{!! json_encode(['name' => $s['site_name'], 'whatsapp' => $ct['whatsapp']], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-  <script src="{{ asset('vendor/three.min.js') }}"></script>
+  <script src="{{ asset('vendor/three.min.js') }}?v=2"></script>
   <script src="{{ asset('vendor/gsap.min.js') }}"></script>
   <script src="{{ asset('vendor/ScrollTrigger.min.js') }}"></script>
   <script src="{{ asset('vendor/ScrollToPlugin.min.js') }}"></script>

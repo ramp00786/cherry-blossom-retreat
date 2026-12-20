@@ -103,8 +103,9 @@ property's Google, Booking.com, Agoda and MakeMyTrip pages.
   Commons CC0/CC BY/CC BY-SA only, with credits.
 - The owner photos look edited; their signboards show different numbers.
   Client explicitly said to keep them unchanged.
-- three.js is loaded as the UMD `three.min.js` (r160) so the site also works
-  when opened as a file; it logs a deprecation warning, which is expected.
+- three.js is loaded as the UMD `three.min.js` (r160) so the site works
+  without a build step. Its deprecation console.warn was removed locally; do
+  the same if the file is ever replaced.
 - `background-attachment: fixed` is off on touch devices and phones (iOS
   does not support it); phones get the `-sm` background images.
 - Wikimedia rate-limits downloads (HTTP 429). Retry slowly, and check that a
