@@ -52,7 +52,7 @@ Photos in use can't be deleted; deletes only touch files inside `uploads/`.
 | Point | Implementation |
 |---|---|
 | Headers | `SecurityHeaders`: CSP without `unsafe-inline` (separate site/admin policies), `X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, CORP, HSTS on HTTPS; `X-Powered-By` removed (also in `.htaccess`). |
-| Host header | `HostGuard`: only `TRUSTED_HOSTS` / `APP_URL` host, otherwise 400. URLs are generated from `APP_URL`, never from the request. No redirects to the Referer. |
+| Host header | `HostGuard`: only `TRUSTED_HOSTS` / `APP_URL` host, otherwise 400. In production URLs are generated from `APP_URL`, never from the request (with `APP_ENV=local` they follow the address in use). No redirects to the Referer. |
 | Methods | Only GET and POST (`AllowedMethods` + `.htaccess`); OPTIONS/PUT/DELETE/TRACE/HEAD → 405. |
 | Errors | `APP_DEBUG=false` in production; custom pages for 400–503 (`resources/views/errors`) and `public/errors/generic.html` for Apache-level errors. No stack traces or versions shown. |
 | Sensitive files | `.htaccess` denies dotfiles, backups, `.env`, `.sql`, `.log`, `.md`, `.json`, archives; directory listing off; only `index.php` may run; the app lives outside `public_html`. |

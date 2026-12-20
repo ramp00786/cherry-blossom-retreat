@@ -105,6 +105,7 @@ php artisan migrate --seed      # prints the admin's temporary password
 php artisan serve --host=127.0.0.1 --port=8765
 ```
 
-Open `http://127.0.0.1:8765` (not `localhost`: URLs follow `APP_URL`). The
+Open `http://127.0.0.1:8765` (any port or `localhost` also works locally; in
+production all URLs follow `APP_URL`). The
 admin is at `/dx4ze9`. For automated local tests only, `CAPTCHA_TEST_BYPASS=true`
 in `.env` skips the security code; it has no effect unless `APP_ENV=local`.

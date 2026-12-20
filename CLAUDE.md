@@ -37,7 +37,7 @@ rendered by PHP on cPanel; no Node build step.
 ## Run and check
 
 ```bash
-php artisan serve --host=127.0.0.1 --port=8765   # open http://127.0.0.1:8765 (not localhost)
+php artisan serve --host=127.0.0.1 --port=8765   # any port works locally
 ```
 
 Before shipping, check the public page at **1440×900** and **iPhone 13**:

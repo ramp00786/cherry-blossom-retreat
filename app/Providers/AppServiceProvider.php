@@ -16,9 +16,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Build every URL and redirect from APP_URL, never from the Host header.
-        URL::forceRootUrl(config('app.url'));
-        if (str_starts_with((string) config('app.url'), 'https://')) {
-            URL::forceScheme('https');
+        // Local development is the exception: there the address in use wins, so any
+        // port works (HostGuard still allows only the trusted host names).
+        if (! $this->app->environment('local')) {
+            URL::forceRootUrl(config('app.url'));
+            if (str_starts_with((string) config('app.url'), 'https://')) {
+                URL::forceScheme('https');
+            }
         }
 
         // @inline($text): escaped text with *italic* / **bold** markers.
